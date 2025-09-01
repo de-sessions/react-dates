@@ -1,18 +1,18 @@
 import React from 'react';
 import { expect } from 'chai';
-import { shallow } from 'enzyme';
+import { render } from '@testing-library/react';
 
 import KeyboardShortcutRow from '../../src/components/KeyboardShortcutRow';
 
 describe('KeyboardShortcutRow', () => {
   it('is an li', () => {
-    const wrapper = shallow((
+    const { container } = render(
       <KeyboardShortcutRow
         unicode="foo"
         label="bar"
         action="baz"
-      />
-    )).dive();
-    expect(wrapper.is('li')).to.equal(true);
+      />,
+    );
+    expect(container.firstChild.tagName.toLowerCase()).to.equal('li');
   });
 });

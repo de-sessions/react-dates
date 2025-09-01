@@ -218,7 +218,7 @@ describe('DateRangePicker', () => {
         });
 
         it('ignores click events from inside picker', () => {
-          const { container } = render(
+          render(
             <DateRangePicker
               {...requiredProps}
               appendToBody
@@ -275,7 +275,7 @@ describe('DateRangePicker', () => {
   describe('#onOutsideClick', () => {
     it('does not call props.onFocusChange if props.focusedInput = null', () => {
       const onFocusChangeStub = sinon.stub();
-      const { container } = render(
+      render(
         <DateRangePicker
           {...requiredProps}
           focusedInput={null}
@@ -287,7 +287,7 @@ describe('DateRangePicker', () => {
 
     it('calls props.onFocusChange if props.focusedInput != null', () => {
       const onFocusChangeStub = sinon.stub();
-      const { container } = render(
+      render(
         <DateRangePicker
           {...requiredProps}
           focusedInput={START_DATE}
@@ -335,7 +335,7 @@ describe('DateRangePicker', () => {
 
     it('does not call props.onClose if props.focusedInput = null', () => {
       const onCloseStub = sinon.stub();
-      const { container } = render(
+      render(
         <DateRangePicker
           {...requiredProps}
           focusedInput={null}
@@ -350,7 +350,7 @@ describe('DateRangePicker', () => {
       const startDate = moment();
       const endDate = startDate.add(1, 'days');
       const onCloseStub = sinon.stub();
-      const { container } = render(
+      render(
         <DateRangePicker
           {...requiredProps}
           startDate={startDate}
@@ -371,7 +371,7 @@ describe('DateRangePicker', () => {
   describe('#onDateRangePickerInputFocus', () => {
     it('calls onFocusChange', () => {
       const onFocusChangeStub = sinon.stub();
-      const { container } = render(
+      render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
@@ -382,9 +382,8 @@ describe('DateRangePicker', () => {
     });
 
     it('calls onFocusChange with arg', () => {
-      const test = 'foobar';
       const onFocusChangeStub = sinon.stub();
-      const { container } = render(
+      render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
@@ -407,7 +406,7 @@ describe('DateRangePicker', () => {
       });
 
       it('calls onDayPickerFocus if focusedInput and withPortal/withFullScreenPortal', () => {
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
@@ -419,7 +418,7 @@ describe('DateRangePicker', () => {
       });
 
       it('calls onDayPickerFocus if focusedInput and withFullScreenPortal', () => {
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
@@ -431,7 +430,7 @@ describe('DateRangePicker', () => {
       });
 
       it('calls onDayPickerFocus if focusedInput and readOnly', () => {
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
@@ -443,7 +442,7 @@ describe('DateRangePicker', () => {
       });
 
       it('calls onDayPickerFocus if focusedInput and isTouchDevice', () => {
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
@@ -454,7 +453,7 @@ describe('DateRangePicker', () => {
       });
 
       it('calls onDayPickerBlur if focusedInput and !withPortal/!withFullScreenPortal/!readOnly and keepFocusOnInput', () => {
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             onDateChange={sinon.stub()}
@@ -466,7 +465,7 @@ describe('DateRangePicker', () => {
       });
 
       it('calls onDayPickerFocus if focusedInput and withPortal/withFullScreenPortal and keepFocusOnInput', () => {
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             onDateChange={sinon.stub()}
@@ -479,7 +478,7 @@ describe('DateRangePicker', () => {
       });
 
       it('calls onDayPickerBlur if focusedInput and !withPortal/!withFullScreenPortal/!readOnly', () => {
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
@@ -528,7 +527,7 @@ describe('DateRangePicker', () => {
     describe('focusedInput is truthy', () => {
       it('does not call onFocusChange', () => {
         const onFocusChangeStub = sinon.stub();
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={START_DATE}
@@ -543,7 +542,7 @@ describe('DateRangePicker', () => {
     describe('focusedInput is falsy', () => {
       it('calls onFocusChange', () => {
         const onFocusChangeStub = sinon.stub();
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={null}
@@ -556,7 +555,7 @@ describe('DateRangePicker', () => {
 
       it('calls onFocusChange with START_DATE as arg', () => {
         const onFocusChangeStub = sinon.stub();
-        const { container } = render(
+        render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={null}
@@ -617,7 +616,6 @@ describe('DateRangePicker', () => {
     });
 
     it('tabbing out with keyboard behaves as an outside click', () => {
-      const target = sinon.stub();
       const onOutsideClick = sinon.stub();
       const { container } = render(<DateRangePicker {...requiredProps} />);
       expect(onOutsideClick.callCount).to.equal(0);
@@ -625,7 +623,6 @@ describe('DateRangePicker', () => {
     });
 
     it('tabbing within itself does not behave as an outside click', () => {
-      const target = sinon.stub();
       const onOutsideClick = sinon.stub();
       const { container } = render(<DateRangePicker {...requiredProps} />);
       expect(onOutsideClick.callCount).to.equal(0);
@@ -709,7 +706,6 @@ describe('DateRangePicker', () => {
       });
 
       it('DayPickerRangeController.props.initialVisibleMonth evaluates to today if !startDate && !endDate', () => {
-        const today = moment();
         const { container } = render(
           <DateRangePicker {...requiredProps} focusedInput={START_DATE} />,
         );
@@ -721,7 +717,6 @@ describe('DateRangePicker', () => {
   describe('dateOffsets', () => {
     describe('startDateOffset is passed in', () => {
       it('Should pass startDateOffset to DayPickerRangeController', () => {
-        const startDate = moment('2018-10-17');
         const onDatesChangeStub = sinon.stub();
         const { container } = render(
           <DateRangePicker
@@ -738,7 +733,6 @@ describe('DateRangePicker', () => {
 
     describe('endDateOffset is passed in', () => {
       it('Should pass endDateOffset to DayPickerRangeController', () => {
-        const endDate = moment('2018-10-17', 'YYYY-MM-DD');
         const onDatesChangeStub = sinon.stub();
         const { container } = render(
           <DateRangePicker
