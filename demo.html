@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Dates Demo</title>
+    <link rel="stylesheet" href="./lib/css/_datepicker.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .demo-section {
+            margin: 40px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        h1, h2 {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>React Dates Library Demo</h1>
+    
+    <div class="demo-section">
+        <h2>About React Dates</h2>
+        <p>This is a React component library for date pickers. The library has been successfully built and is ready for use.</p>
+        
+        <h3>Available Components:</h3>
+        <ul>
+            <li><strong>DateRangePicker</strong> - For selecting date ranges</li>
+            <li><strong>SingleDatePicker</strong> - For selecting single dates</li>
+            <li><strong>DayPickerRangeController</strong> - Calendar-only date range picker</li>
+        </ul>
+        
+        <h3>Built Files:</h3>
+        <ul>
+            <li><code>lib/</code> - CommonJS build</li>
+            <li><code>esm/</code> - ES modules build</li>
+            <li><code>lib/css/_datepicker.css</code> - Compiled CSS styles</li>
+        </ul>
+        
+        <h3>Usage:</h3>
+        <pre><code>import { DateRangePicker, SingleDatePicker } from 'react-dates';
+import 'react-dates/lib/css/_datepicker.css';</code></pre>
+    </div>
+    
+    <div class="demo-section">
+        <h2>Development Commands</h2>
+        <ul>
+            <li><code>npm run build</code> - Build the library</li>
+            <li><code>npm run storybook</code> - Run Storybook demo (may have compatibility issues)</li>
+            <li><code>npm test</code> - Run tests (requires build first)</li>
+            <li><code>npm run lint</code> - Run linting</li>
+        </ul>
+    </div>
+    
+    <div class="demo-section">
+        <h2>Next Steps</h2>
+        <p>To see the components in action, you can:</p>
+        <ol>
+            <li>Create a new React application</li>
+            <li>Install this library as a dependency</li>
+            <li>Import and use the components</li>
+            <li>Or visit the online demo at <a href="https://react-dates.github.io/react-dates/" target="_blank">react-dates.github.io</a></li>
+        </ol>
+    </div>
+</body>
+</html>
