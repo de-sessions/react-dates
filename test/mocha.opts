@@ -1,2 +1,4 @@
 --require airbnb-js-shims
-test-build/**/*.js
+test-build/_helpers/*.js
+test-build/components/*.js
+test-build/utils/*.js

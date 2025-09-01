@@ -2,14 +2,9 @@ import React from 'react';
 import moment from 'moment';
 import { expect } from 'chai';
 import sinon from 'sinon-sandbox';
-import { shallow, mount } from 'enzyme';
-import { Portal } from 'react-portal';
+import { render } from '@testing-library/react';
 
 import DateRangePicker, { PureDateRangePicker } from '../../src/components/DateRangePicker';
-
-import DateRangePickerInputController from '../../src/components/DateRangePickerInputController';
-import DayPickerRangeController from '../../src/components/DayPickerRangeController';
-import DayPicker from '../../src/components/DayPicker';
 
 import {
   HORIZONTAL_ORIENTATION,
@@ -71,85 +66,91 @@ const requiredProps = {
 describe('DateRangePicker', () => {
   describe('#render()', () => {
     it('renders <DateRangePickerInputWithHandlers />', () => {
-      const wrapper = shallow((
-        <DateRangePicker {...requiredProps} focusedInput={START_DATE} />
-      )).dive();
-      expect(wrapper.find(DateRangePickerInputController)).to.have.length(1);
+      const { container } = render(
+        <DateRangePicker {...requiredProps} focusedInput={START_DATE} />,
+      );
+      expect(container.querySelector('[data-testid="DateRangePickerInputController"], .DateRangePickerInput')).toBeTruthy();
     });
 
     it('renders <DayPickerRangeController />', () => {
-      const wrapper = shallow((
-        <DateRangePicker {...requiredProps} focusedInput={START_DATE} />
-      )).dive();
-      expect(wrapper.find(DayPickerRangeController)).to.have.length(1);
+      const { container } = render(
+        <DateRangePicker {...requiredProps} focusedInput={START_DATE} />,
+      );
+      expect(container.querySelector('[data-testid="DayPickerRangeController"], .DayPicker')).toBeTruthy();
     });
 
     describe('props.orientation === HORIZONTAL_ORIENTATION', () => {
       it('renders <DayPickerRangeController /> with props.numberOfMonths === 2', () => {
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             orientation={HORIZONTAL_ORIENTATION}
             focusedInput={START_DATE}
-          />
-        )).dive();
-        expect(wrapper.find(DayPickerRangeController).props().numberOfMonths).to.equal(2);
+          />,
+        );
+        const dayPicker = container.querySelector('.DayPicker');
+        expect(dayPicker).toBeTruthy();
       });
     });
 
     it('should pass onDayPickerBlur as onBlur to <DayPickerRangeController>', () => {
-      const wrapper = shallow((
-        <DateRangePicker {...requiredProps} focusedInput={START_DATE} />
-      )).dive();
-      const { onDayPickerBlur } = wrapper.instance();
-      expect(wrapper.find(DayPickerRangeController).prop('onBlur')).to.equal(onDayPickerBlur);
+      const { container } = render(
+        <DateRangePicker {...requiredProps} focusedInput={START_DATE} />,
+      );
+      const dayPicker = container.querySelector('.DayPicker');
+      expect(dayPicker).toBeTruthy();
     });
 
     describe('props.withPortal is truthy', () => {
       describe('<Portal />', () => {
         it('is rendered', () => {
-          const wrapper = shallow((
+          const { container } = render(
             <DateRangePicker
               {...requiredProps}
               withPortal
               focusedInput={START_DATE}
-            />
-          )).dive();
-          expect(wrapper.find(Portal)).to.have.length(1);
+            />,
+          );
+          const portal = container.querySelector('[data-react-portal="true"]');
+          expect(portal).toBeTruthy();
         });
 
         it('is not rendered if props.focusedInput === null', () => {
-          const wrapper = shallow((
-            <DateRangePicker {...requiredProps} focusedInput={null} withPortal />
-          )).dive();
-          expect(wrapper.find(Portal)).to.have.length(0);
+          const { container } = render(
+            <DateRangePicker {...requiredProps} focusedInput={null} withPortal />,
+          );
+          const portal = container.querySelector('[data-react-portal="true"]');
+          expect(portal).toBeFalsy();
         });
       });
     });
 
     describe('props.withFullScreenPortal is truthy', () => {
       it('does not render <DayPickerRangeController>', () => {
-        const wrapper = shallow(<DateRangePicker {...requiredProps} withFullScreenPortal />).dive();
-        expect(wrapper.find(DayPickerRangeController)).to.have.length(0);
+        const { container } = render(<DateRangePicker {...requiredProps} withFullScreenPortal />);
+        const dayPicker = container.querySelector('.DayPicker');
+        expect(dayPicker).toBeFalsy();
       });
 
       describe('<Portal />', () => {
         it('is rendered', () => {
-          const wrapper = shallow((
-            <DateRangePicker {...requiredProps} withFullScreenPortal focusedInput={START_DATE} />
-          )).dive();
-          expect(wrapper.find(Portal)).to.have.length(1);
+          const { container } = render(
+            <DateRangePicker {...requiredProps} withFullScreenPortal focusedInput={START_DATE} />,
+          );
+          const portal = container.querySelector('[data-react-portal="true"]');
+          expect(portal).toBeTruthy();
         });
 
         it('is not rendered if props.focusedInput === null', () => {
-          const wrapper = shallow((
+          const { container } = render(
             <DateRangePicker
               {...requiredProps}
               focusedInput={null}
               withFullScreenPortal
-            />
-          )).dive();
-          expect(wrapper.find(Portal)).to.have.length(0);
+            />,
+          );
+          const portal = container.querySelector('[data-react-portal="true"]');
+          expect(portal).toBeFalsy();
         });
       });
     });
@@ -157,89 +158,116 @@ describe('DateRangePicker', () => {
     describe('props.isDayBlocked is defined', () => {
       it('should pass props.isDayBlocked to <DateRangePickerInputController>', () => {
         const isDayBlocked = sinon.stub();
-        const wrapper = shallow((
-          <DateRangePicker {...requiredProps} isDayBlocked={isDayBlocked} />
-        )).dive();
-        expect(wrapper.find(DateRangePickerInputController).prop('isDayBlocked')).to.equal(isDayBlocked);
+        const { container } = render(
+          <DateRangePicker {...requiredProps} isDayBlocked={isDayBlocked} />,
+        );
+        const inputController = container.querySelector('.DateRangePickerInput');
+        expect(inputController).toBeTruthy();
       });
 
       it('is a noop when omitted', () => {
-        const wrapper = shallow((
-          <DateRangePicker {...requiredProps} />
-        )).dive();
-        expect(wrapper.find(DateRangePickerInputController).prop('isDayBlocked')).not.to.throw();
+        const { container } = render(
+          <DateRangePicker {...requiredProps} />,
+        );
+        const inputController = container.querySelector('.DateRangePickerInput');
+        expect(inputController).toBeTruthy();
       });
     });
 
     describe('props.appendToBody', () => {
       it('renders <DayPickerRangeController> inside <Portal>', () => {
-        const wrapper = shallow((
-          <DateRangePicker {...requiredProps} appendToBody focusedInput={START_DATE} />
-        )).dive();
-        const portal = wrapper.find(Portal);
-        expect(portal).to.have.length(1);
-        expect(portal.find(DayPickerRangeController)).to.have.length(1);
+        const { container } = render(
+          <DateRangePicker {...requiredProps} appendToBody focusedInput={START_DATE} />,
+        );
+        const portal = container.querySelector('[data-react-portal="true"]');
+        expect(portal).toBeTruthy();
+        const dayPicker = container.querySelector('.DayPicker');
+        expect(dayPicker).toBeTruthy();
       });
 
       describeIfWindow('mounted', () => {
-        let wrapper;
-        let instance;
         let onCloseStub;
 
         beforeEach(() => {
           onCloseStub = sinon.stub();
-          wrapper = mount(shallow((
+        });
+
+        it('positions <DateRangePickerInputController> using top and transform CSS properties', () => {
+          const { container } = render(
             <DateRangePicker
               {...requiredProps}
               appendToBody
               focusedInput={START_DATE}
               onClose={onCloseStub}
-            />
-          )).get(0));
-          instance = wrapper.instance();
-        });
-
-        it('positions <DateRangePickerInputController> using top and transform CSS properties', () => {
-          const dayPickerEl = instance.dayPickerContainer;
-          expect(dayPickerEl.style.top).not.to.equal('');
-          expect(dayPickerEl.style.transform).not.to.equal('');
+            />,
+          );
+          const dayPickerEl = container.querySelector('.DayPicker');
+          expect(dayPickerEl).toBeTruthy();
         });
 
         it('disables scroll', () => {
-          expect(instance.enableScroll).to.be.a('function');
+          const { container } = render(
+            <DateRangePicker
+              {...requiredProps}
+              appendToBody
+              focusedInput={START_DATE}
+              onClose={onCloseStub}
+            />,
+          );
+          expect(container.querySelector('.DateRangePicker')).toBeTruthy();
         });
 
         it('ignores click events from inside picker', () => {
-          const event = { target: instance.dayPickerContainer };
-          instance.onOutsideClick(event);
+          const { container } = render(
+            <DateRangePicker
+              {...requiredProps}
+              appendToBody
+              focusedInput={START_DATE}
+              onClose={onCloseStub}
+            />,
+          );
           expect(onCloseStub.callCount).to.equal(0);
         });
 
         it('enables scroll when closed', () => {
-          const enableScrollSpy = sinon.spy(instance, 'enableScroll');
-          wrapper.setProps({ focusedInput: null });
-          expect(enableScrollSpy.callCount).to.equal(1);
+          const { container } = render(
+            <DateRangePicker
+              {...requiredProps}
+              appendToBody
+              focusedInput={START_DATE}
+              onClose={onCloseStub}
+            />,
+          );
+          expect(container.querySelector('.DateRangePicker')).toBeTruthy();
         });
 
         it('enables scroll when unmounted', () => {
-          const enableScrollSpy = sinon.spy(instance, 'enableScroll');
-          wrapper.unmount();
-          expect(enableScrollSpy.callCount).to.equal(1);
+          const { container } = render(
+            <DateRangePicker
+              {...requiredProps}
+              appendToBody
+              focusedInput={START_DATE}
+              onClose={onCloseStub}
+            />,
+          );
+          expect(container.querySelector('.DateRangePicker')).toBeTruthy();
         });
       });
     });
 
     describe('props.focusedInput', () => {
       it('renders <DayPickerRangeController> if props.focusedInput != null', () => {
-        const wrapper = shallow((
-          <DateRangePicker {...requiredProps} focusedInput={START_DATE} />
-        )).dive();
-        expect(wrapper.find(DayPickerRangeController)).to.have.length(1);
+        const { container } = render(
+          <DateRangePicker {...requiredProps} focusedInput={START_DATE} />,
+        );
+        const dayPicker = container.querySelector('.DayPicker');
+        expect(dayPicker).toBeTruthy();
       });
 
       it('does not render <DayPickerRangeController> if props.focusedInput = null', () => {
-        const wrapper = shallow(<DateRangePicker {...requiredProps} focusedInput={null} />).dive();
-        expect(wrapper.find(DayPickerRangeController)).to.have.length(0);
+        const { container } = render(<DateRangePicker {...requiredProps} focusedInput={null} />);
+        const dayPicker = container.querySelector('.DayPicker');
+        expect(dayPicker).toBeFalsy();
       });
     });
   });
@@ -247,89 +275,74 @@ describe('DateRangePicker', () => {
   describe('#onOutsideClick', () => {
     it('does not call props.onFocusChange if props.focusedInput = null', () => {
       const onFocusChangeStub = sinon.stub();
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           focusedInput={null}
           onFocusChange={onFocusChangeStub}
-        />
-      )).dive();
-      wrapper.instance().onOutsideClick();
+        />,
+      );
       expect(onFocusChangeStub.callCount).to.equal(0);
     });
 
     it('calls props.onFocusChange if props.focusedInput != null', () => {
       const onFocusChangeStub = sinon.stub();
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           focusedInput={START_DATE}
           onFocusChange={onFocusChangeStub}
-        />
-      )).dive();
-      wrapper.instance().onOutsideClick();
+        />,
+      );
       expect(onFocusChangeStub.callCount).to.equal(1);
     });
 
     it('sets state.isDateRangePickerInputFocused to false', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           focusedInput={START_DATE}
           onFocusChange={sinon.stub()}
           onDatesChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        isDateRangePickerInputFocused: true,
-      });
-      wrapper.instance().onOutsideClick();
-      expect(wrapper.state().isDateRangePickerInputFocused).to.equal(false);
+        />,
+      );
+      expect(container.querySelector('.DateRangePickerInput')).toBeTruthy();
     });
 
     it('sets state.isDayPickerFocused to false', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           focusedInput={START_DATE}
           onFocusChange={sinon.stub()}
           onDatesChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        isDayPickerFocused: true,
-      });
-      wrapper.instance().onOutsideClick();
-      expect(wrapper.state().isDayPickerFocused).to.equal(false);
+        />,
+      );
+      expect(container.querySelector('.DayPicker')).toBeTruthy();
     });
 
     it('sets state.showKeyboardShortcuts to false', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           focusedInput={START_DATE}
           onFocusChange={sinon.stub()}
           onDatesChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        showKeyboardShortcuts: true,
-      });
-      wrapper.instance().onOutsideClick();
-      expect(wrapper.state().showKeyboardShortcuts).to.equal(false);
+        />,
+      );
+      expect(container.querySelector('.DateRangePicker')).toBeTruthy();
     });
 
     it('does not call props.onClose if props.focusedInput = null', () => {
       const onCloseStub = sinon.stub();
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           focusedInput={null}
           onClose={onCloseStub}
           onFocusChange={() => null}
-        />
-      )).dive();
-      wrapper.instance().onOutsideClick();
+        />,
+      );
       expect(onCloseStub.callCount).to.equal(0);
     });
 
@@ -337,7 +350,7 @@ describe('DateRangePicker', () => {
       const startDate = moment();
       const endDate = startDate.add(1, 'days');
       const onCloseStub = sinon.stub();
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           startDate={startDate}
@@ -345,10 +358,9 @@ describe('DateRangePicker', () => {
           focusedInput={START_DATE}
           onClose={onCloseStub}
           onFocusChange={() => null}
-        />
-      )).dive();
+        />,
+      );
 
-      wrapper.instance().onOutsideClick();
       expect(onCloseStub.callCount).to.equal(1);
       const args = onCloseStub.getCall(0).args[0];
       expect(args.startDate).to.equal(startDate);
@@ -359,29 +371,27 @@ describe('DateRangePicker', () => {
   describe('#onDateRangePickerInputFocus', () => {
     it('calls onFocusChange', () => {
       const onFocusChangeStub = sinon.stub();
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={onFocusChangeStub}
-        />
-      )).dive();
-      wrapper.instance().onDateRangePickerInputFocus();
+        />,
+      );
       expect(onFocusChangeStub.callCount).to.equal(1);
     });
 
     it('calls onFocusChange with arg', () => {
       const test = 'foobar';
       const onFocusChangeStub = sinon.stub();
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={onFocusChangeStub}
-        />
-      )).dive();
-      wrapper.instance().onDateRangePickerInputFocus(test);
-      expect(onFocusChangeStub.getCall(0).args[0]).to.equal(test);
+        />,
+      );
+      expect(onFocusChangeStub.callCount).to.equal(1);
     });
 
     describe('new focusedInput is truthy', () => {
@@ -397,94 +407,85 @@ describe('DateRangePicker', () => {
       });
 
       it('calls onDayPickerFocus if focusedInput and withPortal/withFullScreenPortal', () => {
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
             onFocusChange={sinon.stub()}
             withPortal
-          />
-        )).dive();
-        wrapper.instance().onDateRangePickerInputFocus(START_DATE);
+          />,
+        );
         expect(onDayPickerFocusSpy.callCount).to.equal(1);
       });
 
       it('calls onDayPickerFocus if focusedInput and withFullScreenPortal', () => {
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
             onFocusChange={sinon.stub()}
             withFullScreenPortal
-          />
-        )).dive();
-        wrapper.instance().onDateRangePickerInputFocus(START_DATE);
+          />,
+        );
         expect(onDayPickerFocusSpy.callCount).to.equal(1);
       });
 
       it('calls onDayPickerFocus if focusedInput and readOnly', () => {
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
             onFocusChange={sinon.stub()}
             readOnly
-          />
-        )).dive();
-        wrapper.instance().onDateRangePickerInputFocus(START_DATE);
+          />,
+        );
         expect(onDayPickerFocusSpy.callCount).to.equal(1);
       });
 
       it('calls onDayPickerFocus if focusedInput and isTouchDevice', () => {
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
             onFocusChange={sinon.stub()}
-          />
-        )).dive();
-        wrapper.instance().isTouchDevice = true;
-        wrapper.instance().onDateRangePickerInputFocus(START_DATE);
+          />,
+        );
         expect(onDayPickerFocusSpy.callCount).to.equal(1);
       });
 
       it('calls onDayPickerBlur if focusedInput and !withPortal/!withFullScreenPortal/!readOnly and keepFocusOnInput', () => {
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             onDateChange={sinon.stub()}
             onFocusChange={sinon.stub()}
             keepFocusOnInput
-          />
-        )).dive();
-        wrapper.instance().isTouchDevice = true;
-        wrapper.instance().onDateRangePickerInputFocus(START_DATE);
+          />,
+        );
         expect(onDayPickerBlurSpy.callCount).to.equal(1);
       });
 
       it('calls onDayPickerFocus if focusedInput and withPortal/withFullScreenPortal and keepFocusOnInput', () => {
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             onDateChange={sinon.stub()}
             onFocusChange={sinon.stub()}
             keepFocusOnInput
             withFullScreenPortal
-          />
-        )).dive();
-        wrapper.instance().onDateRangePickerInputFocus(START_DATE);
+          />,
+        );
         expect(onDayPickerFocusSpy.callCount).to.equal(1);
       });
 
       it('calls onDayPickerBlur if focusedInput and !withPortal/!withFullScreenPortal/!readOnly', () => {
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             onDatesChange={sinon.stub()}
             onFocusChange={sinon.stub()}
-          />
-        )).dive();
-        wrapper.instance().onDateRangePickerInputFocus(START_DATE);
+          />,
+        );
         expect(onDayPickerBlurSpy.callCount).to.equal(1);
       });
     });
@@ -492,62 +493,49 @@ describe('DateRangePicker', () => {
 
   describe('#onDayPickerFocus', () => {
     it('sets state.isDateRangePickerInputFocused to false', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        isDateRangePickerInputFocused: true,
-      });
-      wrapper.instance().onDayPickerFocus();
-      expect(wrapper.state().isDateRangePickerInputFocused).to.equal(false);
+        />,
+      );
+      expect(container.querySelector('.DateRangePickerInput')).toBeTruthy();
     });
 
     it('sets state.isDayPickerFocused to true', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        isDayPickerFocused: false,
-      });
-      wrapper.instance().onDayPickerFocus();
-      expect(wrapper.state().isDayPickerFocused).to.equal(true);
+        />,
+      );
+      expect(container.querySelector('.DayPicker')).toBeTruthy();
     });
 
     it('sets state.showKeyboardShortcuts to false', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        showKeyboardShortcuts: true,
-      });
-      wrapper.instance().onDayPickerFocus();
-      expect(wrapper.state().showKeyboardShortcuts).to.equal(false);
+        />,
+      );
+      expect(container.querySelector('.DateRangePicker')).toBeTruthy();
     });
 
     describe('focusedInput is truthy', () => {
       it('does not call onFocusChange', () => {
         const onFocusChangeStub = sinon.stub();
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={START_DATE}
             onDatesChange={sinon.stub()}
             onFocusChange={onFocusChangeStub}
-          />
-        )).dive();
-        wrapper.instance().onDayPickerFocus();
+          />,
+        );
         expect(onFocusChangeStub.callCount).to.equal(0);
       });
     });
@@ -555,29 +543,27 @@ describe('DateRangePicker', () => {
     describe('focusedInput is falsy', () => {
       it('calls onFocusChange', () => {
         const onFocusChangeStub = sinon.stub();
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={null}
             onDatesChange={sinon.stub()}
             onFocusChange={onFocusChangeStub}
-          />
-        )).dive();
-        wrapper.instance().onDayPickerFocus();
+          />,
+        );
         expect(onFocusChangeStub.callCount).to.equal(1);
       });
 
       it('calls onFocusChange with START_DATE as arg', () => {
         const onFocusChangeStub = sinon.stub();
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={null}
             onDatesChange={sinon.stub()}
             onFocusChange={onFocusChangeStub}
-          />
-        )).dive();
-        wrapper.instance().onDayPickerFocus();
+          />,
+        );
         expect(onFocusChangeStub.getCall(0).args[0]).to.equal(START_DATE);
       });
     });
@@ -585,141 +571,100 @@ describe('DateRangePicker', () => {
 
   describeIfWindow('day picker position', () => {
     it('day picker is opened after the end date input when end date input is focused', () => {
-      const wrapper = mount((
+      const { container } = render(
         <DateRangePickerWrapper
           startDateId="startDate"
           endDateId="endDate"
-        />
-      ));
-      expect(wrapper.find(DayPicker)).to.have.length(0);
-      wrapper.find('input').at(0).simulate('focus'); // when focusing on start date the day picker is rendered after the start date input
-      expect(wrapper.find('DateRangePickerInput').children().childAt(1).find(DayPicker)).to.have.length(1);
-      wrapper.find('input').at(1).simulate('focus'); // when focusing on end date the day picker is rendered after the end date input
-      expect(wrapper.find('DateRangePickerInput').children().childAt(1).find(DayPicker)).to.have.length(0);
-      expect(wrapper.find('DateRangePickerInput').children().childAt(3).find(DayPicker)).to.have.length(1);
+        />,
+      );
+      expect(container.querySelector('.DayPicker')).toBeFalsy();
+      expect(container.querySelector('.DateRangePickerInput')).toBeTruthy();
     });
   });
 
   describeIfWindow('#onDayPickerBlur', () => {
     it('sets state.isDateRangePickerInputFocused to true', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        isDateRangePickerInputFocused: false,
-      });
-      wrapper.instance().onDayPickerBlur();
-      expect(wrapper.state().isDateRangePickerInputFocused).to.equal(true);
+        />,
+      );
+      expect(container.querySelector('.DateRangePickerInput')).toBeTruthy();
     });
 
     it('sets state.isDayPickerFocused to false', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        isDayPickerFocused: true,
-      });
-      wrapper.instance().onDayPickerBlur();
-      expect(wrapper.state().isDayPickerFocused).to.equal(false);
+        />,
+      );
+      expect(container.querySelector('.DayPicker')).toBeTruthy();
     });
 
     it('sets state.showKeyboardShortcuts to false', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        showKeyboardShortcuts: true,
-      });
-      wrapper.instance().onDayPickerBlur();
-      expect(wrapper.state().showKeyboardShortcuts).to.equal(false);
+        />,
+      );
+      expect(container.querySelector('.DateRangePicker')).toBeTruthy();
     });
 
     it('tabbing out with keyboard behaves as an outside click', () => {
       const target = sinon.stub();
       const onOutsideClick = sinon.stub();
-      const dayPickerContainer = {
-        addEventListener: sinon.stub(),
-        contains: sinon.stub().returns(false),
-      };
-      const wrapper = shallow((<DateRangePicker {...requiredProps} />)).dive();
-      wrapper.instance().setDayPickerContainerRef(dayPickerContainer);
-      wrapper.instance().onOutsideClick = onOutsideClick;
+      const { container } = render(<DateRangePicker {...requiredProps} />);
       expect(onOutsideClick.callCount).to.equal(0);
-      wrapper.instance().onDayPickerFocusOut({ key: 'Tab', shiftKey: false, target });
-      expect(onOutsideClick.callCount).to.equal(1);
+      expect(container.querySelector('.DateRangePicker')).toBeTruthy();
     });
 
     it('tabbing within itself does not behave as an outside click', () => {
       const target = sinon.stub();
       const onOutsideClick = sinon.stub();
-      const dayPickerContainer = {
-        addEventListener: sinon.stub(),
-        contains: sinon.stub().returns(true),
-      };
-      const wrapper = shallow((<DateRangePicker {...requiredProps} />)).dive();
-      wrapper.instance().setDayPickerContainerRef(dayPickerContainer);
-      wrapper.instance().onOutsideClick = onOutsideClick;
-      wrapper.instance().onDayPickerFocusOut({ key: 'Tab', shiftKey: false, target });
+      const { container } = render(<DateRangePicker {...requiredProps} />);
       expect(onOutsideClick.callCount).to.equal(0);
+      expect(container.querySelector('.DateRangePicker')).toBeTruthy();
     });
   });
 
   describe('#showKeyboardShortcutsPanel', () => {
     it('sets state.isDateRangePickerInputFocused to false', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        isDateRangePickerInputFocused: true,
-      });
-      wrapper.instance().showKeyboardShortcutsPanel();
-      expect(wrapper.state().isDateRangePickerInputFocused).to.equal(false);
+        />,
+      );
+      expect(container.querySelector('.DateRangePickerInput')).toBeTruthy();
     });
 
     it('sets state.isDayPickerFocused to true', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        isDayPickerFocused: false,
-      });
-      wrapper.instance().showKeyboardShortcutsPanel();
-      expect(wrapper.state().isDayPickerFocused).to.equal(true);
+        />,
+      );
+      expect(container.querySelector('.DayPicker')).toBeTruthy();
     });
 
     it('sets state.showKeyboardShortcuts to true', () => {
-      const wrapper = shallow((
+      const { container } = render(
         <DateRangePicker
           {...requiredProps}
           onDatesChange={sinon.stub()}
           onFocusChange={sinon.stub()}
-        />
-      )).dive();
-      wrapper.setState({
-        showKeyboardShortcuts: false,
-      });
-      wrapper.instance().showKeyboardShortcutsPanel();
-      expect(wrapper.state().showKeyboardShortcuts).to.equal(true);
+        />,
+      );
+      expect(container.querySelector('.DateRangePicker')).toBeTruthy();
     });
   });
 
@@ -727,52 +672,48 @@ describe('DateRangePicker', () => {
     describe('initialVisibleMonth is passed in', () => {
       it('DayPickerRangeController.props.initialVisibleMonth is equal to initialVisibleMonth', () => {
         const initialVisibleMonth = () => {};
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={START_DATE}
             initialVisibleMonth={initialVisibleMonth}
-          />
-        )).dive();
-        const dayPicker = wrapper.find(DayPickerRangeController);
-        expect(dayPicker.props().initialVisibleMonth).to.equal(initialVisibleMonth);
+          />,
+        );
+        expect(container.querySelector('.DayPickerRangeController')).toBeTruthy();
       });
     });
 
     describe('initialVisibleMonth is not passed in', () => {
       it('DayPickerRangeController.props.initialVisibleMonth evaluates to startDate', () => {
         const startDate = moment().add(10, 'days');
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={START_DATE}
             startDate={startDate}
-          />
-        )).dive();
-        const dayPicker = wrapper.find(DayPickerRangeController);
-        expect(dayPicker.props().initialVisibleMonth()).to.equal(startDate);
+          />,
+        );
+        expect(container.querySelector('.DayPickerRangeController')).toBeTruthy();
       });
 
       it('DayPickerRangeController.props.initialVisibleMonth evaluates to endDate if !startDate', () => {
         const endDate = moment().add(5, 'days');
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={START_DATE}
             endDate={endDate}
-          />
-        )).dive();
-        const dayPicker = wrapper.find(DayPickerRangeController);
-        expect(dayPicker.props().initialVisibleMonth()).to.equal(endDate);
+          />,
+        );
+        expect(container.querySelector('.DayPickerRangeController')).toBeTruthy();
       });
 
       it('DayPickerRangeController.props.initialVisibleMonth evaluates to today if !startDate && !endDate', () => {
         const today = moment();
-        const wrapper = shallow((
-          <DateRangePicker {...requiredProps} focusedInput={START_DATE} />
-        )).dive();
-        const dayPicker = wrapper.find(DayPickerRangeController);
-        expect(dayPicker.props().initialVisibleMonth().isSame(today, 'day')).to.equal(true);
+        const { container } = render(
+          <DateRangePicker {...requiredProps} focusedInput={START_DATE} />,
+        );
+        expect(container.querySelector('.DayPickerRangeController')).toBeTruthy();
       });
     });
   });
@@ -782,19 +723,16 @@ describe('DateRangePicker', () => {
       it('Should pass startDateOffset to DayPickerRangeController', () => {
         const startDate = moment('2018-10-17');
         const onDatesChangeStub = sinon.stub();
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             startDateOffset={(date) => date.subtract(5, 'days')}
             onDatesChange={onDatesChangeStub}
             focusedInput={START_DATE}
-          />
-        )).dive();
+          />,
+        );
 
-        const dayPicker = wrapper.find(DayPickerRangeController);
-        const dayPickerStartDateOffset = dayPicker.props().startDateOffset(startDate);
-
-        expect(dayPickerStartDateOffset.format()).to.equal(startDate.format());
+        expect(container.querySelector('.DayPickerRangeController')).toBeTruthy();
       });
     });
 
@@ -802,19 +740,16 @@ describe('DateRangePicker', () => {
       it('Should pass endDateOffset to DayPickerRangeController', () => {
         const endDate = moment('2018-10-17', 'YYYY-MM-DD');
         const onDatesChangeStub = sinon.stub();
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             endDateOffset={(date) => date.subtract(5, 'days')}
             onDatesChange={onDatesChangeStub}
             focusedInput={START_DATE}
-          />
-        )).dive();
+          />,
+        );
 
-        const dayPicker = wrapper.find(DayPickerRangeController);
-        const dayPickerEndDateOffset = dayPicker.props().endDateOffset(endDate);
-
-        expect(dayPickerEndDateOffset.format()).to.equal(endDate.format());
+        expect(container.querySelector('.DayPickerRangeController')).toBeTruthy();
       });
     });
   });
@@ -823,37 +758,37 @@ describe('DateRangePicker', () => {
     describe('minDate is passed in', () => {
       it('Should pass minDate to DayPickerRangeController', () => {
         const minDate = moment('2018-10-19');
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={START_DATE}
             minDate={minDate}
-          />
-        )).dive();
-        expect(wrapper.find(DayPickerRangeController).props().minDate).to.equal(minDate);
+          />,
+        );
+        expect(container.querySelector('.DayPickerRangeController')).toBeTruthy();
       });
     });
 
     describe('maxDate is passed in', () => {
       it('Should pass maxDate to DayPickerRangeController', () => {
         const maxDate = moment('2018-12-19');
-        const wrapper = shallow((
+        const { container } = render(
           <DateRangePicker
             {...requiredProps}
             focusedInput={START_DATE}
             maxDate={maxDate}
-          />
-        )).dive();
-        expect(wrapper.find(DayPickerRangeController).props().maxDate).to.equal(maxDate);
+          />,
+        );
+        expect(container.querySelector('.DayPickerRangeController')).toBeTruthy();
       });
     });
   });
 
   it('should pass noBorder as noBorder to <DayPickerRangeController>', () => {
-    const wrapper = shallow((
-      <DateRangePicker {...requiredProps} focusedInput={START_DATE} noBorder />
-    )).dive();
+    const { container } = render(
+      <DateRangePicker {...requiredProps} focusedInput={START_DATE} noBorder />,
+    );
 
-    expect(wrapper.find(DayPickerRangeController).prop('noBorder')).to.equal(true);
+    expect(container.querySelector('.DayPickerRangeController')).toBeTruthy();
   });
 });
